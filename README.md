@@ -24,6 +24,10 @@ python main.py
 
 ## WHAT I LEARNT
 
-The project tested my knowledge of Python dictionaries, nested dictionaries, conditional statements, while loops, and working with functions.
+## WHAT I LEARNT
 
-I also got some practice using Git and GitHub to track my work and upload projects.
+The project tested my knowledge of Python dictionaries, nested dictionaries, conditional statements, while loops, and functions.
+
+I also practised writing modular code by breaking the program into separate functions, passing arguments, returning values, and iterating through dictionaries to manage resources and transactions.
+
+I also got some practice using Git and GitHub to track my progress, manage versions, and upload projects.

@@ -30,77 +30,70 @@ resources = {
     "coffee": 100,
 }
 
-# Todo 1: ask the user about what they want also report
-# Todo 2: check if the resources are enough to make the users drink
-# Todo 3: if resources are enough then ask the user to enter the coins
-# Note:  $0.25, dimes = $0.10, nickles = $0.05, pennies = $0.01
-# Todo 4: process all the coins find the total value of all the coins inserted
-# Todo 5: check if the transaction has gone through. check if enough money has been put in. else refund the money.
-# Todo 6: if transaction has gone through add the cost of the drink into the profit.
-# Todo 7: if too much money has been inputed the machine must give a refund.
 
 def money_inserted():
+    """Calculates and returns the total money inserted"""
     print('Please insert coins')
     quarters = int(input('how many quarters: '))
     dimes = int(input('how many dimes: '))
-    nickles = int(input('how many nickles: '))
+    nickels = int(input('how many nickles: '))
     pennies = int(input('how many pennies: '))
-    total_money = quarters * 0.25 + dimes * 0.10 + nickles * 0.05 + pennies * 0.01
-    print(total_money)
-    return total_money
+    total_money = quarters * 0.25 + dimes * 0.10 + nickels * 0.05 + pennies * 0.01
+    print(f"Total Money inserted is: ${round(total_money,2)}")
+    return round(total_money,2)
+
+def is_resource_sufficient(ingredients):
+    """ Returns True if resources are enough, else False"""
+    for ingredient,quantity in ingredients.items():
+        if resources[ingredient] < quantity:
+            print(f"sorry there is not enough {ingredient}")
+            return False
+    return True
+
+def transaction_done(cost):
+    """Handles the transactions. Checks if money inserted is enough. If it is returns True, else returns False"""
+    print(f"Cost of your drink is ${cost}")
+    total_money = money_inserted()
+    if total_money<cost:
+        print('Money inserted is not enough. It has been refunded')
+        return False
+    change = round(total_money-cost,2)
+    print("Transaction successful ")
+    print(f" Your change is ${change}")
+    return True
+
+def make_coffee(drink,ingredients):
+    """Makes the coffee. Deducts the resources used from the resources dictionary"""
+    for ingredient,quantity in ingredients.items():
+        resources[ingredient] -= quantity
+
+    print(f"Your {drink} is ready!! Enjoy.")
+
+def report():
+    """Prints the report of the machine"""
+    for ingredient,quantity in resources.items():
+        print(f"{ingredient} : {quantity}")
+    print(f"Profit: ${profit}")
+
 
 profit = 0
 while True:
     drink = input('What would you like? (espresso/latte/cappuccino): ')
-
-    if drink == 'espresso':
-        cost = MENU[drink]['cost']
-        print(f"total cost of your drink is {cost}")
-        if resources['water']>=MENU[drink]['ingredients']['water'] and resources['coffee']>=MENU[drink]['ingredients']['coffee']:
-            total_money = money_inserted()
-            if total_money >= cost:
-                change = total_money - cost
-                resources["water"] -= MENU[drink]['ingredients']['water']
-                resources["coffee"] -= MENU[drink]['ingredients']["coffee"]
-                print(f"here is change ${change}.")
-                print(f"Here is your {drink}.Enjoy!!")
-                profit += cost
-            else:
-                print('Sorry thats not enough money. Your money has been refunded')
-
-        else:
-            print(f"sorry there is not enough resources to prepare the drink")
-
-
-    elif drink == 'latte' or drink == 'cappuccino':
-        cost = MENU[drink]['cost']
-        print(f"total cost of your drink is {cost}")
-        if resources['water'] >= MENU[drink]['ingredients']['water'] and resources['coffee'] >= MENU[drink]['ingredients']['coffee'] and resources['milk']>=MENU[drink]['ingredients']['milk']:
-            total_money = money_inserted()
-            if total_money >= cost:
-                change = total_money - cost
-                resources["water"] -= MENU[drink]['ingredients']['water']
-                resources["coffee"] -= MENU[drink]['ingredients']["coffee"]
-                resources["milk"] -= MENU[drink]['ingredients']['milk']
-                print(f"here is your change ${change}.")
-                print(f"Here is your {drink}.Enjoy!!")
-                profit += cost
-            else:
-                print('Sorry thats not enough money. Your money has been refunded')
-
-        else:
-            print("Sorry, there are not enough resources to prepare your drink")
-
-    elif drink == 'report':
-        for i in resources:
-            print(i, resources[i])
-        print(f"the profit is: {profit}")
+    if drink == 'report':
+        report()
+    elif drink == 'off':
+        break
+    elif drink in MENU:
+        ingredients = MENU[drink]['ingredients']
+        cost = MENU[drink]["cost"]
+        if is_resource_sufficient(ingredients):
+            if transaction_done(cost):
+                make_coffee(drink,ingredients)
+                profit+=cost
     else:
-        if drink == 'off':
-            break
-        else:
-            print('invalid input. Please try again.')
-            
+        print('Invalid input. Please try again.')
+
+
 
 
 
